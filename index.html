@@ -1,7 +1,33 @@
-<style> html,body { margin: 0; } </style>
+
+<link rel="stylesheet" href="index.css">
 
 <video id="video" playsinline style="width: 100%; height: 100%; display: none; "></video>
-<canvas id="output" style="width: 100%; height: 100%; "></canvas>
+<canvas id="output"></canvas>
+
+<button id="fullscreen-toggle" type="button" aria-label="Enter full screen">
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+		<path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"></path>
+	</svg>
+</button>
+
+<button id="show-hands-toggle" type="button" aria-label="Show detected hands" aria-pressed="false">
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+		<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"></path>
+		<circle cx="12" cy="12" r="3"></circle>
+	</svg>
+</button>
+
+<div id="color-selector" aria-label="Drawing color">
+	<button class="color-toggle" type="button" data-color="white" aria-label="White" aria-pressed="true"></button>
+	<button class="color-toggle" type="button" data-color="black" aria-label="Black" aria-pressed="false"></button>
+	<button class="color-toggle" type="button" data-color="red" aria-label="Red" aria-pressed="false"></button>
+	<button class="color-toggle" type="button" data-color="green" aria-label="Green" aria-pressed="false"></button>
+	<button class="color-toggle" type="button" data-color="blue" aria-label="Blue" aria-pressed="false"></button>
+</div>
+
+<div id="stroke-control" aria-label="Stroke size">
+	<input id="stroke-size" type="range" min="1" max="40" value="5" step="1" aria-label="Stroke size">
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl"></script>
@@ -9,8 +35,40 @@
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/hand-pose-detection"></script>
 
-<!--<script type="module" src="../dev/index.js"></script>-->
-<!--<script src="../dist/xrvis.js"></script>-->
+<!-- <script type="module" src="../xrvis/index.js"></script> -->
+<!-- <script src="../xrvis.io/xrvis.js"></script> -->
 <script src="https://xrvis.github.io/xrvis.js"></script>
 
+<script src="xrdraw.js"></script>
 <script defer src="index.js"></script>
+
+<script>
+	const fullscreenToggle = document.getElementById('fullscreen-toggle');
+
+	fullscreenToggle.addEventListener('click', async () => {
+		try {
+			if (document.fullscreenElement) {
+				await document.exitFullscreen();
+			} else {
+				await document.documentElement.requestFullscreen();
+			}
+		} catch (error) {
+			console.error('Unable to toggle full screen:', error);
+		}
+	});
+
+	document.addEventListener('fullscreenchange', () => {
+		const isFullscreen = Boolean(document.fullscreenElement);
+		const iconPath = fullscreenToggle.querySelector('path');
+		iconPath.setAttribute(
+			'd',
+			isFullscreen
+				? 'M9 3v6H3 M15 3v6h6 M21 15h-6v6 M9 21v-6H3'
+				: 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6'
+		);
+		fullscreenToggle.setAttribute(
+			'aria-label',
+			isFullscreen ? 'Exit full screen' : 'Enter full screen'
+		);
+	});
+</script>
